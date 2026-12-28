@@ -15,14 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Forráskód letöltése
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Java telepítése
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21 # az iroh könyvtárának ez kell
       - name: Gradle előkészítése
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
       - name: Aláírókulcs előkészítése
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -47,7 +47,7 @@ jobs:
           ./gradlew assembleRelease
           cp app/build/outputs/apk/release/app-release.apk szerencsekerek.apk
       - name: APK feltöltése
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: szerencsekerek
           path: szerencsekerek.apk
@@ -61,7 +61,7 @@ jobs:
       contents: write
     steps:
       - name: APK letöltése
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: szerencsekerek
       - name: Kiadás létrehozása
