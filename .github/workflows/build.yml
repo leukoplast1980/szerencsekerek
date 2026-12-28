@@ -1,0 +1,72 @@
+name: Fordítás
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Tesztek és APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Forráskód letöltése
+        uses: actions/checkout@v4
+      - name: Java telepítése
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Gradle előkészítése
+        uses: gradle/actions/setup-gradle@v4
+      - name: Aláírókulcs előkészítése
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kiadas.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/kiadas.jks" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::Kiadáshoz aláírókulcs kell."
+            exit 1
+          else
+            echo "::notice::Nincs aláírókulcs, az APK tesztkulccsal készül."
+          fi
+      - name: Tesztek
+        run: ./gradlew testDebugUnitTest
+      - name: APK fordítása
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk szerencsekerek.apk
+      - name: APK feltöltése
+        uses: actions/upload-artifact@v4
+        with:
+          name: szerencsekerek
+          path: szerencsekerek.apk
+
+  kiadas:
+    name: Kiadás
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: APK letöltése
+        uses: actions/download-artifact@v4
+        with:
+          name: szerencsekerek
+      - name: Kiadás létrehozása
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" szerencsekerek.apk --repo "$GITHUB_REPOSITORY" \
+            --title "Szerencsekerék ${GITHUB_REF_NAME#v}" --notes "Telepítsd a szerencsekerek.apk fájlt."
