@@ -64,9 +64,14 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: szerencsekerek
-      - name: Kiadás létrehozása
+      - name: APK közzététele
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" szerencsekerek.apk --repo "$GITHUB_REPOSITORY" \
-            --title "Szerencsekerék ${GITHUB_REF_NAME#v}" --notes "Telepítsd a szerencsekerek.apk fájlt."
+          # A böngészőben létrehozott kiadáshoz csak az APK-t kell hozzáadni.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" szerencsekerek.apk --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" szerencsekerek.apk --repo "$GITHUB_REPOSITORY" \
+              --title "Szerencsekerék ${GITHUB_REF_NAME#v}" --notes "Telepítsd a szerencsekerek.apk fájlt."
+          fi
