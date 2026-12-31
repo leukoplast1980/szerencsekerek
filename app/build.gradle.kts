@@ -10,8 +10,8 @@ android {
         applicationId = "com.extrowerk.szerencsekerek"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.4.2"
+        versionCode = 14
+        versionName = property("verzio") as String
         ndk { abiFilters += "arm64-v8a" }
     }
     // A kiadás kulcsa a CI titkaiból jön; nélküle a gép saját tesztkulcsa ír alá.
@@ -25,6 +25,8 @@ android {
     buildTypes {
         release { signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug") }
     }
+    // Szabályok, feladványok és rajzok, közösen a windowsos változattal.
+    sourceSets["main"].java.srcDir("../kozos/src")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

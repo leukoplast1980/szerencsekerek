@@ -1,11 +1,13 @@
 # Szerencsekerék
 
-Pörgess, mondj egy betűt, fejtsd meg a feladványt! Szókitalálós játék Androidra, a kilencvenes évek tévés vetélkedőinek hangulatában, 2–3 játékosnak.
+Pörgess, mondj egy betűt, fejtsd meg a feladványt! Szókitalálós játék Androidra és Windowsra, a kilencvenes évek tévés vetélkedőinek hangulatában, 2–3 játékosnak.
 
 [<img src="kepek/kicsi/jatek.png" width="180" alt="Játék közben: tábla, kerék és betűk">](kepek/jatek.png)
 [<img src="kepek/kicsi/megfejtes.png" width="180" alt="Megfejtés beírása a táblára">](kepek/megfejtes.png)
 [<img src="kepek/kicsi/nyeremenyek.png" width="180" alt="A választható főnyeremények">](kepek/nyeremenyek.png)
 [<img src="kepek/kicsi/dijatado.png" width="180" alt="Díjátadó konfettivel">](kepek/dijatado.png)
+
+[<img src="kepek/kicsi/windows.png" width="480" alt="A windowsos változat játék közben">](kepek/windows.png)
 
 ## Mit tud?
 
@@ -26,16 +28,21 @@ Három kör után a leggazdagabb játékos nyer.
 
 ## Telepítés
 
-Töltsd le az APK-t a [kiadások](https://github.com/leukoplast1980/szerencsekerek/releases) közül. Android 8 vagy újabb kell hozzá, 64 bites ARM processzorral, vagyis szinte bármelyik mai telefon megfelel.
+Mindkét változat a [kiadások](https://github.com/leukoplast1980/szerencsekerek/releases) között van.
+
+**Android:** töltsd le és telepítsd a `szerencsekerek.apk` fájlt. Android 8 vagy újabb kell hozzá, 64 bites ARM processzorral, vagyis szinte bármelyik mai telefon megfelel.
 
 A diktáláshoz legyen a telefonon magyarul értő beszédfelismerő.
 
+**Windows:** csomagold ki a `szerencsekerek-windows.zip` fájlt, és indítsd el benne a `Szerencsekerek.exe`-t. Telepíteni nem kell. A Windows az első indításkor ismeretlen kiadóra figyelmeztethet. Itt egy gépen játszhattok, egérrel és billentyűzettel; telefonokkal közös játék és diktálás egyelőre nincs benne.
+
 ## Saját feladványok
 
-Írd be őket a [`MorePuzzles.kt`](app/src/main/java/com/extrowerk/szerencsekerek/MorePuzzles.kt) fájlba, soronként egyet. Fordítás:
+Írd be őket a [`MorePuzzles.kt`](kozos/src/com/extrowerk/szerencsekerek/MorePuzzles.kt) fájlba, soronként egyet. Fordítás:
 
 ```
-./gradlew assembleRelease
+./gradlew :app:assembleRelease   # Android
+./gradlew :windows:csomag        # Windows, windowsos gépen
 ```
 
 ---
