@@ -37,6 +37,23 @@ class ScreenTest {
         listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { views(v.getChildAt(it)) } else emptyList()
     private fun label(s: String) = views().first { it is TextView && it.text.toString() == s }
     private inline fun <reified T> one() = views().first { it is T } as T
+    /** Mint a kamera: több, kicsit eltérő méretű képet próbál, mert egyetlen álló képből néha nem sikerül. */
+    private fun scan(picture: Bitmap): String? = (20 downTo 10).firstNotNullOfOrNull { k ->
+        val b = Bitmap.createScaledBitmap(picture, picture.width * k / 20, picture.height * k / 20, true)
+        val data = IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }
+        runCatching {
+            com.google.zxing.MultiFormatReader().decode(com.google.zxing.BinaryBitmap(
+                com.google.zxing.common.HybridBinarizer(com.google.zxing.RGBLuminanceSource(b.width, b.height, data)))).text
+        }.getOrNull()
+    }
+
+    /** Egy elbukott teszt közös játéka ne zavarja a többit. */
+    @org.junit.After fun cleanUp() {
+        Session.net?.leave()
+        Session.net = null
+        Session.bind = null
+    }
+
     private fun idle(s: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(s * 1000 + 100))
 
     private fun shot(name: String) {
@@ -191,10 +208,8 @@ class ScreenTest {
         idle(); shot("net-1-lobby")
         // A QR-kód tényleg visszaolvasható.
         val px = android.graphics.BitmapFactory.decodeFile("build/screens/net-1-lobby.png")
-        val data = IntArray(px.width * px.height).also { px.getPixels(it, 0, px.width, 0, 0, px.width, px.height) }
-        val read = com.google.zxing.MultiFormatReader().decode(com.google.zxing.BinaryBitmap(
-            com.google.zxing.common.HybridBinarizer(com.google.zxing.RGBLuminanceSource(px.width, px.height, data)))).text
-        assertEquals(h.ticket, Guest.parse(read))
+        val read = scan(px)
+        assertEquals(h.ticket, Guest.parse(read!!))
         label("INDÍTÁS").performClick(); until("indul") { g.snap != null }
         label("PÖRGET").performClick(); until("megállt") { h.snap!!.spin == null && h.snap!!.message.isNotEmpty() && h.snap!!.rev > 2 }
         shot("net-2-game")
