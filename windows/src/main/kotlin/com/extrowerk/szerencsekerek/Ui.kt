@@ -35,7 +35,7 @@ class Saved(var names: List<String> = listOf("", "", ""), var game: String? = nu
 /** A teljes képernyő: minden rajzolás újra megadja, hol mire lehet kattintani. */
 class Ui(
     private val scope: CoroutineScope, private val saved: Saved, private val now: () -> Long,
-    private val store: () -> Unit = {}, private val repaint: () -> Unit = {},
+    private val store: () -> Unit = {}, private val repaint: () -> Unit = {}, private val play: (Sound) -> Unit = {},
 ) {
     enum class Screen { HOME, GAME, PRIZE }
     class Hit(val label: String, val l: Float, val t: Float, val r: Float, val b: Float, val action: () -> Unit) {
@@ -55,6 +55,8 @@ class Ui(
     // Megfejtés beírása
     var typing: CharArray? = null; private set
     var cursor: Int? = null; private set
+
+    private var heard: Snap? = null
 
     // Kerék
     private var angle = 0f
@@ -81,6 +83,7 @@ class Ui(
         saved.game = game.save()
         typing = null; cursor = null; running = null; angle = 0f
         screen = Screen.GAME
+        heard = t.snap
         t.onChange = { if (table === t) changed() }
         changed()
         store()
@@ -95,6 +98,8 @@ class Ui(
     private fun changed() {
         val t = table ?: return
         val s = t.snap ?: return
+        if (screen != Screen.HOME) soundFor(heard, s)?.let(play)
+        heard = s
         val spin = s.spin
         if (spin == null) { running = null; angle = s.angle }
         else if (spin.id != running?.id) { running = spin; from = angle; spunAt = now() }

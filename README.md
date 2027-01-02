@@ -14,6 +14,7 @@ Pörgess, mondj egy betűt, fejtsd meg a feladványt! Szókitalálós játék An
 - Játszhattok **egy telefont körbeadva**, vagy **mindenki a sajátján**: a házigazda QR-kódot mutat, a többiek beolvassák.
 - Több mint 1100 magyar feladvány, a közmondásoktól a retró csokikig.
 - A megfejtést beírhatod a táblára, vagy be is diktálhatod.
+- Hangja van a Csődnek, a Kimaradsznak, a hiányzó betűnek és a győzelemnek.
 - Ha megszakad a kapcsolat, a játék megvár, és ott folytatjátok, ahol abbamaradt.
 - A győztes nyereményt választ. Igen, van Helia-D ajándékcsomag is.
 

@@ -52,6 +52,24 @@ class Snap(o: JSONObject) {
     val winner = seats.indices.maxBy { seats[it].total }
 }
 
+/** A hangok a kozos/res/raw mappában vannak. */
+enum class Sound(val file: String) { BANKRUPT("csod"), SKIP("kimaradsz"), MISS("nincs"), WIN("gyozelem") }
+
+/** Milyen hang jár két egymást követő kép között; így a vendégeknél is ugyanaz szól. */
+fun soundFor(old: Snap?, new: Snap?): Sound? = when {
+    old == null || new == null -> null
+    old.spin != null && new.spin == null && new.rev == old.rev + 1 -> when (WHEEL[wheelIndex(new.angle)]) {
+        BANKRUPT -> Sound.BANKRUPT
+        SKIP -> Sound.SKIP
+        else -> null
+    }
+    // Kimondtak egy betűt, de nincs a táblán.
+    new.guessed.length == old.guessed.length + 1 && new.rev == old.rev + 1 &&
+        new.guessed.last() !in new.text.uppercase() -> Sound.MISS
+    old.phase == Phase.GAME_OVER && old.prize == null && new.prize != null -> Sound.WIN
+    else -> null
+}
+
 fun JSONArray.objects() = List(length()) { getJSONObject(it) }
 
 /** A játékvezető: egyedül ő ismeri a megfejtést, és ő ellenőriz minden lépést. */

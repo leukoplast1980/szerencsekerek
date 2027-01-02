@@ -124,7 +124,9 @@ class ScreenTest {
         idle()
         idle(4); shot("$tag-3b-choose"); assertNull(a.table!!.snap!!.prize)
         fun tile(p: Prize) = views().filter { it is PrizeView }[p.ordinal].parent as View
-        tile(Prize.IBUSZ).performClick(); idle(2); assertEquals(0, open())
+        val pool = shadowOf(MainActivity::class.java.getDeclaredMethod("getSounds").run { isAccessible = true; invoke(a) as Sounds }.pool)
+        assertFalse(pool.wasResourcePlayed(R.raw.gyozelem))
+        tile(Prize.IBUSZ).performClick(); idle(2); assertTrue(pool.wasResourcePlayed(R.raw.gyozelem)); assertEquals(0, open())
         assertEquals(Prize.IBUSZ, Game.load(game().save())!!.prize)
         label("A választott főnyeremény:\n" + Prize.IBUSZ.title)
         shot("$tag-4-prize")

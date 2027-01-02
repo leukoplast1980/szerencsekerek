@@ -36,11 +36,12 @@ private fun store(s: Saved) {
 
 fun main() = SwingUtilities.invokeLater {
     val saved = load()
+    val sounds = Sounds()
     lateinit var ui: Ui
     val panel = object : JPanel() {
         override fun paintComponent(g: Graphics) = ui.paint(g as Graphics2D, width, height)
     }
-    ui = Ui(MainScope(), saved, { System.nanoTime() / 1_000_000 }, { store(saved) }, { panel.repaint() })
+    ui = Ui(MainScope(), saved, { System.nanoTime() / 1_000_000 }, { store(saved) }, { panel.repaint() }, sounds::play)
     panel.preferredSize = Dimension(1280, 720)
     panel.isFocusable = true
     panel.focusTraversalKeysEnabled = false

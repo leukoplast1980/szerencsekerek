@@ -4,6 +4,7 @@ plugins {
 }
 
 kotlin.sourceSets["main"].kotlin.srcDir("../kozos/src")
+sourceSets["main"].resources.srcDir("../kozos/res/raw")
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")

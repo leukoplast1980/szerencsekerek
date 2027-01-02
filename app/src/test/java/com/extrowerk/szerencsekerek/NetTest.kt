@@ -33,6 +33,11 @@ class NetTest {
         assertEquals(listOf("Dóra", "Gergő", "Gergő 2"), b.names)
         val c = guest(s, h.ticket!!, "Késő"); until("megtelt") { c.ended != null }
         assertTrue(c.ended!!.contains("Megtelt"))
+        val heard = List(3) { mutableListOf<Sound>() }
+        listOf(h, a, b).forEachIndexed { i, t ->
+            var old = t.snap
+            t.onChange = { soundFor(old, t.snap)?.let { heard[i] += it }; old = t.snap }
+        }
         h.deal(); until("indul") { a.snap != null && b.snap != null }
         println("LINK ${a.link}")
         assertFalse(a.snap!!.text.any { it.isLetter() })
@@ -64,6 +69,8 @@ class NetTest {
         b.again(); delay(300); assertEquals(Phase.GAME_OVER, h.game!!.phase) // nyereményválasztás előtt nem lehet
         tables[(w + 1) % 3].choosePrize(Prize.TIKO); delay(300); assertNull(h.snap!!.prize)
         tables[w].choosePrize(Prize.EDUSCHO); until("nyeremény mindenkinél") { tables.all { it.snap!!.prize == Prize.EDUSCHO } }
+        // Minden telefonon ugyanazok a hangok szóltak, a végén a győzelemé.
+        assertEquals(Sound.WIN, heard[0].last()); assertEquals(heard[0], heard[1]); assertEquals(heard[0], heard[2])
         a.again(); b.again(); until("visszavágó") { b.snap!!.phase == Phase.TURN }
         h.leave(); until("vége mindenkinek") { a.ended != null && b.ended != null }
     }

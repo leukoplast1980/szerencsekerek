@@ -48,6 +48,7 @@ import android.widget.ImageView
 import android.os.SystemClock
 import android.net.Network
 import android.net.LinkProperties
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
@@ -76,6 +77,8 @@ class MainActivity : Activity() {
     private var refresh: () -> Unit = {}
     private var dialog: AlertDialog? = null
     private var hiddenAt = 0L
+    private val sounds by lazy { Sounds(this) }
+    private var heard: Snap? = null
     /** Megfejtés beírása a táblára; a játékképernyő állítja be. */
     private var startTyping: () -> Unit = {}
     private var stopTyping: () -> Boolean = { false }
@@ -88,6 +91,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        volumeControlStream = AudioManager.STREAM_MUSIC
+        sounds // előre betölti a hangokat
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networkCallback)
         // Megszakadt közös játék: rögtön folytatja.
         var restored = false
@@ -122,6 +127,7 @@ class MainActivity : Activity() {
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback)
         table?.onChange = {}
         dialog?.dismiss()
+        sounds.release()
         super.onDestroy()
     }
 
@@ -147,12 +153,16 @@ class MainActivity : Activity() {
     private fun enter(t: Table) {
         table?.onChange = {}
         table = t
+        heard = t.snap
         t.onChange = ::changed
         if (t.snap != null) showGame() else showLobby()
     }
 
     private fun changed() {
         val t = table ?: return
+        // Háttérben vagy a menüben nem szól.
+        if (hiddenAt == 0L && (screen == Screen.GAME || screen == Screen.PRIZE)) soundFor(heard, t.snap)?.let { sounds.play(it) }
+        heard = t.snap
         val why = t.ended
         when {
             why != null -> {
