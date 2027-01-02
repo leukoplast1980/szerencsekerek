@@ -10,7 +10,7 @@ android {
         applicationId = "com.extrowerk.szerencsekerek"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
+        versionCode = 16
         versionName = property("verzio") as String
         ndk { abiFilters += "arm64-v8a" }
     }

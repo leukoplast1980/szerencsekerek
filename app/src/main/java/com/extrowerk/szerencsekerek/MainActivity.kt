@@ -155,13 +155,14 @@ class MainActivity : Activity() {
         table = t
         heard = t.snap
         t.onChange = ::changed
+        if (t is LocalTable && t.snap?.fresh == true) sounds.play(Sound.NEW)
         if (t.snap != null) showGame() else showLobby()
     }
 
     private fun changed() {
         val t = table ?: return
         // Háttérben vagy a menüben nem szól.
-        if (hiddenAt == 0L && (screen == Screen.GAME || screen == Screen.PRIZE)) soundFor(heard, t.snap)?.let { sounds.play(it) }
+        if (hiddenAt == 0L && screen in listOf(Screen.LOBBY, Screen.GAME, Screen.PRIZE)) soundFor(heard, t.snap)?.let { sounds.play(it) }
         heard = t.snap
         val why = t.ended
         when {

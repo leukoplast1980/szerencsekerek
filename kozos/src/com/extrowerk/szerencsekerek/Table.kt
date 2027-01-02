@@ -45,6 +45,8 @@ class Snap(o: JSONObject) {
     val angle = o.getDouble("angle").toFloat()
     val spin = o.optJSONObject("spin")?.let { Spin(it.getInt("id"), it.getDouble("end").toFloat(), it.getLong("ms")) }
     val canSolve get() = phase == Phase.TURN && spin == null
+    /** Még senki nem lépett. */
+    val fresh get() = round == 1 && guessed.isEmpty() && spin == null && seats.all { it.round == 0 && it.total == 0 }
     val extraRound get() = round > ROUNDS
     val draft = o.optString("draft").takeIf { it.length == text.length }
     val prize = Prize.of(o.optString("prize"))
@@ -53,19 +55,21 @@ class Snap(o: JSONObject) {
 }
 
 /** A hangok a kozos/res/raw mappában vannak. */
-enum class Sound(val file: String) { BANKRUPT("csod"), SKIP("kimaradsz"), MISS("nincs"), WIN("gyozelem") }
+enum class Sound(val file: String) { BANKRUPT("csod"), SKIP("kimaradsz"), MISS("nincs"), HIT("van"), NEW("uj"), WIN("gyozelem") }
 
 /** Milyen hang jár két egymást követő kép között; így a vendégeknél is ugyanaz szól. */
 fun soundFor(old: Snap?, new: Snap?): Sound? = when {
-    old == null || new == null -> null
+    new == null -> null
+    // Új feladvány: most indult a játék, vagy új kör kezdődött.
+    old == null -> if (new.rev == 1) Sound.NEW else null
+    old.round != new.round -> Sound.NEW
     old.spin != null && new.spin == null && new.rev == old.rev + 1 -> when (WHEEL[wheelIndex(new.angle)]) {
         BANKRUPT -> Sound.BANKRUPT
         SKIP -> Sound.SKIP
         else -> null
     }
-    // Kimondtak egy betűt, de nincs a táblán.
-    new.guessed.length == old.guessed.length + 1 && new.rev == old.rev + 1 &&
-        new.guessed.last() !in new.text.uppercase() -> Sound.MISS
+    new.guessed.length == old.guessed.length + 1 && new.rev == old.rev + 1 ->
+        if (new.guessed.last() in new.text.uppercase()) Sound.HIT else Sound.MISS
     old.phase == Phase.GAME_OVER && old.prize == null && new.prize != null -> Sound.WIN
     else -> null
 }

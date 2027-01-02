@@ -100,12 +100,14 @@ class UiTest {
     }
 
     @Test fun missingLetterSounds() = runTest {
-        open(); click("ÚJ JÁTÉK")
+        open(); click("ÚJ JÁTÉK"); assertEquals(listOf(Sound.NEW), played)
         while (game.phase != Phase.CONSONANT) { ui.key(KeyEvent.VK_SPACE); advanceTimeBy(5000) }
-        played.clear(); ui.typed(CONSONANTS.first { it in text }); assertTrue(played.isEmpty())
+        played.clear(); ui.typed(CONSONANTS.first { it in text }); assertEquals(listOf(Sound.HIT), played)
         while (game.phase != Phase.CONSONANT) { ui.key(KeyEvent.VK_SPACE); advanceTimeBy(5000) }
         played.clear(); ui.typed(CONSONANTS.first { it !in text && it !in game.guessed })
         assertEquals(listOf(Sound.MISS), played)
+        played.clear(); ui.key(KeyEvent.VK_ENTER); for (i in snap.text.indices) if (snap.text[i] == '_') ui.typed(text[i]); ui.key(KeyEvent.VK_ENTER)
+        assertTrue(played.isEmpty()); ui.key(KeyEvent.VK_ENTER); assertEquals(listOf(Sound.NEW), played)
     }
 
     @Test fun soundFilesAreReadable() = Sound.entries.forEach {

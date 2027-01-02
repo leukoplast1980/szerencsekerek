@@ -70,6 +70,7 @@ class NetTest {
         tables[(w + 1) % 3].choosePrize(Prize.TIKO); delay(300); assertNull(h.snap!!.prize)
         tables[w].choosePrize(Prize.EDUSCHO); until("nyeremény mindenkinél") { tables.all { it.snap!!.prize == Prize.EDUSCHO } }
         // Minden telefonon ugyanazok a hangok szóltak, a végén a győzelemé.
+        assertEquals(Sound.NEW, heard[0].first()); assertEquals(3, heard[0].count { it == Sound.NEW })
         assertEquals(Sound.WIN, heard[0].last()); assertEquals(heard[0], heard[1]); assertEquals(heard[0], heard[2])
         a.again(); b.again(); until("visszavágó") { b.snap!!.phase == Phase.TURN }
         h.leave(); until("vége mindenkinek") { a.ended != null && b.ended != null }

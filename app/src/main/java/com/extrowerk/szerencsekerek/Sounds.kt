@@ -13,6 +13,8 @@ class Sounds(context: Context) {
         Sound.BANKRUPT to pool.load(context, R.raw.csod, 1),
         Sound.SKIP to pool.load(context, R.raw.kimaradsz, 1),
         Sound.MISS to pool.load(context, R.raw.nincs, 1),
+        Sound.HIT to pool.load(context, R.raw.van, 1),
+        Sound.NEW to pool.load(context, R.raw.uj, 1),
         Sound.WIN to pool.load(context, R.raw.gyozelem, 1),
     )
 

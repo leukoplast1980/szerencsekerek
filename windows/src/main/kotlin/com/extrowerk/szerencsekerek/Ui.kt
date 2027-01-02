@@ -85,6 +85,7 @@ class Ui(
         screen = Screen.GAME
         heard = t.snap
         t.onChange = { if (table === t) changed() }
+        if (t.snap?.fresh == true) play(Sound.NEW)
         changed()
         store()
     }
